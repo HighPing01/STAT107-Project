@@ -17,22 +17,29 @@ load("12_DataSaving.RData")
 #23/24 Data Cleaning Steps
 
 nba_raw <- read.csv("23_24_Height.csv")
-dim(nba_raw)
 
 nba <- nba_raw[, c("PLAYER", "TEAM", "AGE", "HEIGHT", "WEIGHT", "GP", "PTS")]
-colSums(is.na(nba))
 nba$TEAM <- as.factor(nba$TEAM)
-str(nba)
 
 nba$height_cm <- height_to_cm(nba$HEIGHT)
 nba$elite     <- nba$PTS >= 25
-summary(nba$height_cm)
-table(nba$elite)  
 
 elite <- filter_elite(nba, threshold = 25)
-nrow(elite)  
 
 save(nba, elite, file = "12_DataSaving.RData")
+
+##
+
+stats_raw <- read.csv("23_24.csv", header = FALSE, skip = 1)
+
+stats <- stats_raw[, c(2, 3, 4, 5, 8, 11, 12, 9)]
+names(stats) <- c("PLAYER", "TEAM", "AGE", "GP", "MIN", "FGA", "FG_PCT", "PTS")
+stats$TEAM <- as.factor(stats$TEAM)
+
+stats$elite <- stats$PTS >= 25
+elite_stats <- filter_elite(stats, threshold = 25)
+
+save(stats, elite_stats, file = "13_DataSaving_stats.RData")
 
 ```
 

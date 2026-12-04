@@ -8,6 +8,7 @@ source("00_requirements.R")
 source("01_funct_DataCleaning_Height_to_cm.R")
 source("02_funct_DataCleaning_filterelitescorers.R")
 load("12_DataSaving.RData")
+load("13_DataSaving_stats.RData")
 ```
 
 
@@ -38,6 +39,44 @@ data.frame(threshold = thresholds,
 # 2. The second scatterplot shows the distribution of all players in the NBA. The line of best fit shows that there is not much of a correlation between height and ppg (it is almost flat). The fairly normal distribution in this shows that while there are a few outliers in the elite category, there are not any major outliers than influence the general nba too much. There is a very weak relationship between height and PPG in this visualization. 
 
 # 3. The last calculation shows how many players are above 20 points, 25 points, and 30 points. This provides a perspective to why the elite players graph might look different from the general NBA, out of 500 players only 18 average above 25 points, which is heavily skewed by a few tall elite players that performed well over the season. As we look at other seasons, this might average out to reveal a very weak correlation between the two. 
+
+plot(nba$AGE, nba$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Age", ylab = "Points per game (PPG)",
+     main = "Age vs PPG: All Players, 2023-24")
+abline(lm(PTS ~ AGE, data = nba), col = "red", lwd = 2)
+
+plot(nba$WEIGHT, nba$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Weight (lbs)", ylab = "Points per game (PPG)",
+     main = "Weight vs PPG: All Players, 2023-24")
+abline(lm(PTS ~ WEIGHT, data = nba), col = "red", lwd = 2)
+
+plot(stats$MIN, stats$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Minutes per game", ylab = "Points per game (PPG)",
+     main = "Minutes vs PPG")
+abline(lm(PTS ~ MIN, data = stats), col = "red", lwd = 2)
+
+plot(stats$FGA, stats$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Field goal attempts per game", ylab = "Points per game (PPG)",
+     main = "FGA vs PPG")
+abline(lm(PTS ~ FGA, data = stats), col = "red", lwd = 2)
+
+plot(stats$FG_PCT, stats$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Field goal %", ylab = "Points per game (PPG)",
+     main = "FG% vs PPG")
+abline(lm(PTS ~ FG_PCT, data = stats), col = "red", lwd = 2)
+
+plot(stats$GP, stats$PTS,
+     pch = 16, col = rgb(0, 0, 1, 0.3),
+     xlab = "Games played", ylab = "Points per game (PPG)",
+     main = "Games Played vs PPG")
+abline(lm(PTS ~ GP, data = stats), col = "red", lwd = 2)
+
+
 
 ```
 
