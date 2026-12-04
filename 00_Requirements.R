@@ -13,3 +13,14 @@ library(tidyr)
 library(glmnet)
 
 
+
+25/26 library:
+  library(tidyverse)
+library(stringi)
+library(broom)
+library(car)
+library(relaimpo)
+library(mgcv)
+library(caret)
+library(rpart.plot)
+library(randomForest)
