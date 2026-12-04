@@ -141,74 +141,195 @@ ggplot(scorers_25, aes(x = reorder(PLAYER, PTS), y = PTS, fill = PTS)) +
 rm(list = ls())
 ```
 
-```{r Summary of data}
-#Summary of PTS
-summary(general_data$PTS)
-cat("\n")
+```{r Combining dataset into 1}
+df_all <- main_data %>%
+  inner_join(height_data[, c("key", "Height_cm", "WEIGHT")], by = "key") %>%
+  transmute(PLAYER, TEAM, GP, MIN, PTS,
+            PTS_per_min = PTS / MIN,
+            PTS_per_36  = PTS / MIN * 36,
+            Age = AGE, Height_cm, Weight = WEIGHT,
+            FGA, FG_pct = `FG%`)
 
-#Summary of Height
-summary(general_data$HT)
-cat("\n")
-```
-```{r Plots}
-# --- NOTE: Make sure you ran the cm conversion code first! ---
-# df$HT_cm must already exist in your dataframe.
-
-# Plot 1: Scatterplot
-plot(general_data$HT_cm, general_data$PTS,
-     xlab = "Height (cm)", ylab = "Points per Game",
-     main = "Height vs Scoring", pch = 19, col = "steelblue")
-abline(lm(PTS ~ HT_cm, data = general_data), col = "red", lwd = 2)   # trend line
-abline(h = 25, lty = 2)    
-
-
-# Plot 2: Bar Chart (Average PPG)
-general_data$Group_cm <- cut(general_data$HT_cm, 
-                   breaks = c(0, 183, 190.5, 196, 203, 210, 300),
-                   labels = c("<183", "183-190", "191-196", "197-203", "204-210", "210+"))
-
-avg_cm <- tapply(general_data$PTS, general_data$Group_cm, mean)
-barplot(avg_cm, col = "steelblue",
-        main = "Average PPG by Height Group (cm)",
-        ylab = "Average Points", las = 2)
-
-
-# Plot 3: Boxplot (Scoring Spread)
-boxplot(PTS ~ Group_cm, data = general_data, col = "lightblue",
-        main = "Scoring Spread by Height (cm)", 
-        ylab = "Points per Game", 
-        xlab = "Height (cm)",
-        las = 2)
-abline(h = 25, lty = 2, col = "red")
+df <- df_all %>% filter(MIN >= 10, GP >= 10)
+df <- df %>% drop_na()
 ```
 
-```{r Analysis from plot 1-3}
-#In plot 1, this graph plots every individual player Points Per Game(PPG), with a scattered line on the 25 mark showing the few players who got 25+ PPG. From the plot, the densest cluster of players is between 75 inches (6'3") and 80 inches (6'8").The red line is a linear regression line that represents the overall mathematical trend to the data. Since the red line is almost horizontal, it shows that there isn't any real relationship between Height and PPG.
 
-#In plot 2, Although there is guide the difference in average PPG in those players under 6ft, the average PPG across the rest of the heights remain consistent, about 10-12. The low average of <6'0 players is also most likely due to there being small amount of players in the nba who fit that height, so the average is lower. Overall though, this plot shows that Height doesn't lead to massive difference in terms of PPG.
-
-#In plot 3, between 6'0 and 7'00+, the median of PPG is very similar in between these height range. There are even some outliers in those groups who were able to score more than the rest. With the sole exception of those under 6'0, as they are rare, their data is very different.
-
-#Overall, from all these 3 plots, there isn't any strong evidence that proves that height is a big factor in terms of a players ability in scoring, as there ranges of PPG were very similar in almost all the height groups. With the sole exception of those under6'0, however since they are rare, the data provided is limited.
-
+```{r Every player's PTS per minute}
+player_rates <- df_all %>%
+  dplyr::select(PLAYER, TEAM, GP, MIN, PTS, PTS_per_min, PTS_per_36) %>%
+  arrange(desc(PTS_per_min))
+print(player_rates, n = 10) #examples
+```
 ```
 
-```{r What is the number of players that have scored 25+ points per game?}
-n_elite <- sum(general_data$PTS >= 25)
-n_rest  <- sum(general_data$PTS <  25)
+# =============================================================================
+# 5. EACH FACTOR SEPARATELY
+# =============================================================================
 
-barplot(c(n_elite, n_rest),
-        names.arg = c("25+ PPG", "Under 25"),
-        col = c("firebrick", "steelblue"),
-        main = "Players Scoring 25+ PPG vs Under 25",
-        ylab = "Number of Players")
-text(c(0.7, 1.9), c(n_elite, n_rest), labels = c(n_elite, n_rest), pos = 3)
+```{r Little summary of each factor}
+factor_names <- c("Age", "Height_cm", "Weight", "FGA", "FG_pct", "GP")
 
-elite <- table(general_data$Group[general_data$PTS >= 25])
-barplot(elite, col = "firebrick",
-        main = "Where the 25+ PPG Scorers Are",
-        ylab = "Number of Elite Scorers", las = 2)
+df_all %>%
+  dplyr::select(PTS_per_min, all_of(factor_names)) %>%
+  pivot_longer(everything(), names_to = "Variable", values_to = "Value") %>%
+  group_by(Variable) %>%
+  summarise(Mean = mean(Value), SD = sd(Value), Min = min(Value),
+            Median = median(Value), Max = max(Value), .groups = "drop")
 ```
-```{r Analysis of above}
-# Only a small percentage of nba players can reach 25+ Points per game, and in that small percentage the majority of players who scored that much were in the heights of 6'3-6'5. However, no matter the height, anyone can become an elite scorer.
+
+
+```{r simple regression per factor: PTS_per_min ~ factor}
+single_tbl <- map_dfr(factor_names, function(f) {
+  m <- lm(reformulate(f, "PTS_per_min"), data = df)
+  s <- summary(m)
+  tibble(Factor    = f,
+         Slope     = s$coefficients[2, 1],      # change in PTS/min per 1 unit
+         P_value   = s$coefficients[2, 4],
+         Pearson_r = cor(df[[f]], df$PTS_per_min),
+         R2        = s$r.squared)               # variation explained by this factor alone
+}) %>%
+  mutate(P_adj = p.adjust(P_value, method = "holm")) %>%   # corrects for 6 tests
+  arrange(desc(R2))
+print(single_tbl)
+```
+
+
+```{r 1st Scatter plots: red = straight line, blue = flexible curve}
+df %>%
+  dplyr::select(PTS_per_min, all_of(factor_names)) %>%
+  pivot_longer(-PTS_per_min, names_to = "Factor", values_to = "Value") %>%
+  ggplot(aes(Value, PTS_per_min)) +
+  geom_point(alpha = 0.35) +
+  geom_smooth(method = "lm",    color = "red",  se = TRUE) +
+  geom_smooth(method = "loess", color = "blue", se = FALSE) +
+  facet_wrap(~Factor, scales = "free_x") +
+  labs(title = "Each factor vs points per minute", x = NULL, y = "PTS per minute") +
+  theme_minimal()
+```
+
+
+
+```{r 2nd cleaner scatterplots with R² in each panel title}
+single_tbl <- single_tbl %>%
+  mutate(Label = paste0(Factor, "  (R² = ", round(R2, 3), ")"))
+
+df %>%
+  dplyr::select(PTS_per_min, all_of(factor_names)) %>%
+  pivot_longer(-PTS_per_min, names_to = "Factor", values_to = "Value") %>%
+  left_join(dplyr::select(single_tbl, Factor, Label), by = "Factor") %>%
+  mutate(Label = factor(Label, levels = single_tbl$Label)) %>%   
+  ggplot(aes(Value, PTS_per_min)) +
+  geom_point(alpha = 0.3, size = 1, color = "grey40") +
+  geom_smooth(method = "lm", formula = y ~ x, color = "red", se = FALSE) +
+  facet_wrap(~Label, scales = "free_x", ncol = 3) +
+  labs(title = "Each factor vs points per minute", x = NULL, y = "PTS per minute") +
+  theme_minimal() +
+  theme(strip.text = element_text(face = "bold"))
+```
+
+
+
+```{r One-factor GAM }
+gam_single_tbl <- map_dfr(factor_names, function(f) {
+  g <- gam(as.formula(paste0("PTS_per_min ~ s(", f, ")")), data = df, method = "REML")
+  s <- summary(g)
+  tibble(Factor = f,
+         EDF = s$edf, 
+         Deviance_explained = s$dev.expl,
+         P_smooth = s$s.table[1, "p-value"])
+}) %>% arrange(desc(Deviance_explained))
+print(gam_single_tbl)
+```
+
+# =============================================================================
+# 6. COMPARE EACH FACTOR + COMBINE THEM
+# =============================================================================
+
+```{r Multiple linear regression}
+lm_full <- lm(reformulate(factor_names, "PTS_per_min"), data = df)
+summary(lm_full)
+vif(lm_full)          # above 5 = factors overlap a lot
+```
+
+```{r Each player actual vs predicted PTS per minute}
+df <- df %>%
+  mutate(Predicted = predict(lm_full, df),
+         Residual  = PTS_per_min - Predicted)
+
+player_pred <- df %>%
+  dplyr::select(PLAYER, TEAM, MIN, PTS_per_min, Predicted, Residual) %>%
+  arrange(desc(Residual))
+
+head(player_pred, 10)   # score MORE per minute than predicted
+tail(player_pred, 10)   # score LESS per minute than predicted
+
+write_csv(player_pred, "player_actual_vs_predicted.csv")
+```
+
+# =============================================================================
+# 6. FOCUS ON COMPARING 5 SPECIFIC FACTORS
+# =============================================================================
+
+```{r}
+factors5 <- c("Age", "Height_cm", "Weight", "MIN", "GP")
+fml5     <- reformulate(factors5, response = "PTS")
+
+lm5 <- lm(fml5, data = df)
+summary(lm5)
+vif(lm5)                                     # above 5 = factors overlap a lot
+rel5 <- calc.relimp(lm5, type = "lmg", rela = TRUE)
+m1 <- tibble(Factor = names(rel5@lmg), Linear = unname(rel5@lmg) * 100)
+```
+
+
+```{r}
+gam5     <- mgcv::gam(PTS ~ s(Age) + s(Height_cm) + s(Weight) + s(MIN) + s(GP),
+                      data = df, method = "REML")
+full_dev <- summary(gam5)$dev.expl
+m2 <- map_dfr(factors5, function(f) {
+  smooths <- paste0("s(", setdiff(factors5, f), ")", collapse = " + ")
+  g <- mgcv::gam(as.formula(paste("PTS ~", smooths)), data = df, method = "REML")
+  tibble(Factor = f, Drop = max(full_dev - summary(g)$dev.expl, 0))
+}) %>%
+  mutate(GAM = Drop / sum(Drop) * 100) %>%
+  dplyr::select(Factor, GAM)
+```
+
+
+```{r}
+set.seed(42)
+rf5 <- randomForest::randomForest(fml5, data = df, ntree = 500, importance = TRUE)
+imp <- randomForest::importance(rf5, type = 1)          # %IncMSE
+m3  <- tibble(Factor = rownames(imp), Raw = pmax(imp[, 1], 0)) %>%
+  mutate(`Random forest` = Raw / sum(Raw) * 100) %>%
+  dplyr::select(Factor, `Random forest`)
+```
+
+
+```{r}
+pct_tbl <- m1 %>%
+  left_join(m2, by = "Factor") %>%
+  left_join(m3, by = "Factor") %>%
+  rename(`Linear regression` = Linear) %>%
+  mutate(Average = (`Linear regression` + GAM + `Random forest`) / 3) %>%
+  arrange(desc(Average)) %>%
+  mutate(across(where(is.numeric), ~ round(.x, 1)))
+print(pct_tbl)       # each column adds up to 100%
+
+
+tibble(Model = c("Linear regression", "GAM", "Random forest"),
+       Variation_explained_pct = round(100 * c(summary(lm5)$r.squared,
+                                               full_dev,
+                                               tail(rf5$rsq, 1)), 1))
+
+pct_tbl %>%
+  dplyr::select(-Average) %>%
+  pivot_longer(-Factor, names_to = "Model", values_to = "Percent") %>%
+  ggplot(aes(reorder(Factor, Percent), Percent, fill = Model)) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  labs(title = "Share of explained scoring (PTS) by each factor, 3 models",
+       x = NULL, y = "% contribution") +
+  theme_minimal()
 ```
