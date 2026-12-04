@@ -79,15 +79,20 @@ clean_name <- function(x) {
 
 ```{r}
 #25/26 Data Cleaning Steps:
-stat_data <- read.csv("25_26.csv")
-general_data <- read.csv("25_26_Height.csv")
+rm(list = ls())
 
-stat_data$PLAYER <- toupper(trimws(stat_data$PLAYER))
-general_data$PLAYER <- toupper(trimws(general_data$PLAYER))
+main_data  <- read_csv("25_26.csv")
+height_data <- read_csv("25_26_Height.csv")
 
-general_data$HT_cm <- sapply(strsplit(as.character(general_data$HEIGHT), "-"), function(x)
-  (as.numeric(x[1])*12 + as.numeric(x[2])) * 2.54)
+main_data$key  <- toupper(stringi::stri_trans_general(main_data$PLAYER,  "Latin-ASCII"))
+height_data$key <- toupper(stringi::stri_trans_general(height_data$PLAYER, "Latin-ASCII"))
 
-general_data <- general_data[general_data$GP >= 20 & !is.na(general_data$HT_cm),] 
+# Convert height from "7-4" (feet-inches) to cm
+feet   <- as.numeric(sub("-.*", "", height_data$HEIGHT))   # text before the "-"
+inches <- as.numeric(sub(".*-", "", height_data$HEIGHT))   # text after the "-"
+height_data$Height_cm <- (feet * 12 + inches) * 2.54
+
+# Quick check: should print 0 (every player has a height)
+sum(is.na(height_data$Height_cm))
 ```
 
