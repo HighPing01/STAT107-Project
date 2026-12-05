@@ -199,9 +199,9 @@ cor(nba[, c("height_cm", "WEIGHT", "AGE", "MIN", "FGA", "PTS", "pts_per_min")]) 
 ```
 
 
+1. A player's height by itself does not increase their score. There was no link between height and points per game in the 2024–25 statistics, and players who averaged more than 25 points were not taller than others (approximately 200.5 cm vs. 199.4 cm, p = 0.66). Even after controlling for weight, age, and minutes, the odds ratio for height was just 1.02 per centimeter and was not statistically significant. Opportunity was crucial: players who scored 25 or more points averaged around 35.5 minutes and 20.0 shots per game, whereas others averaged 21.2 minutes and 7.6 shots (both p < 0.001). High scores were predicted by a model that just used height, weight, and age, but adding minutes increased it to about 0.96. 
 
-
-
+2. Among those with at least 20 games in 2024–2025, 13 players—Gilgeous-Alexander, Antetokounmpo, Jokić, Dončić, Edwards, Tatum, Durant, Maxey, Cunningham, Brunson, Banchero, Booker, and LaMelo Ball—averaged 25 points or more per game. Of the approximately 450 players that qualified, just around 3% did so, and 48 of them averaged at least 20. .
 
 #Do 25+ scorers differ? (Welch two-sample t-tests)
 ```{r}
