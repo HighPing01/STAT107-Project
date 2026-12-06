@@ -1,7 +1,9 @@
 install.packages(c("rmarkdown", "knitr", "tinytex", 'tidyverse'))
 
 install.packages(c("ggrepel", "patchwork", "scales", "ggplot2", "dplyr", "tidyr"))
-
+install.packages(c("MASS", "boot", "survey", "mitools", "corpcor", "numDeriv"), dependencies = TRUE)
+install.packages("relaimpo", dependencies = TRUE)
+install.packages(c("glmnet", "car", "caret", "rpart.plot"), dependencies = TRUE)
 
 library(tidyverse)
 library(scales)
@@ -14,8 +16,8 @@ library(glmnet)
 
 
 
-25/26 library:
-  library(tidyverse)
+#25/26 library:
+library(tidyverse)
 library(stringi)
 library(broom)
 library(car)

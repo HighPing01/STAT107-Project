@@ -79,6 +79,33 @@ abline(lm(PTS ~ GP, data = stats), col = "red", lwd = 2)
 
 
 ```
+```{r}
+norm_name <- function(x) toupper(trimws(stringi::stri_trans_general(x, "Latin-ASCII")))
+
+h <- nba;   h$key <- norm_name(h$PLAYER)
+s <- stats; s$key <- norm_name(s$PLAYER)
+
+dat <- merge(h, s[, c("key", "MIN", "FGA", "FG_PCT")], by = "key")
+dat$PPM <- dat$PTS / dat$MIN
+dat <- dat[dat$MIN >= 10 & dat$GP >= 20, ]
+
+#
+vars <- c("AGE", "height_cm", "WEIGHT", "GP", "MIN", "FG_PCT")
+cor_results <- t(sapply(vars, function(v) {
+  ct <- cor.test(dat[[v]], dat$PPM)
+  c(r = unname(ct$estimate), p = ct$p.value)
+}))
+round(cor_results, 4)
+
+#
+m1 <- lm(PPM ~ AGE + height_cm + WEIGHT + GP + MIN + FG_PCT, data = dat)
+summary(m1)
+
+#
+round(cor(dat[, vars]), 2)
+par(mfrow = c(2, 2)); plot(m1); par(mfrow = c(1, 1))
+```
+
 
 
 24/25 Code:

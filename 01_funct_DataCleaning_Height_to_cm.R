@@ -7,3 +7,4 @@ height_to_cm <- function(heights) {
   round((feet * 12 + inches) * 2.54, 1)
 }
 
+
