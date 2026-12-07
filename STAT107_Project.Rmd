@@ -145,7 +145,7 @@ stats <- stats %>%
 # Merge minutes and shot attempts onto the height file
 
 ```{r}
-d <- hgt %>% left_join(stats %>% select(key, MIN, FGA), by = "key")
+d <- hgt %>% left_join(stats %>% dplyr::select(key, MIN, FGA), by = "key")
 cat("Players without a stats match:", sum(is.na(d$MIN)), "\n")
 
 nba_clean <- d %>% filter(!is.na(MIN), !is.na(FGA), !is.na(WEIGHT), !is.na(HEIGHT))
