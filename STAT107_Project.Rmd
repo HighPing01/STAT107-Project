@@ -80,46 +80,56 @@ abline(lm(PTS ~ GP, data = stats), col = "red", lwd = 2)
 
 ```
 ```{r}
-norm_name <- function(x) toupper(trimws(stringi::stri_trans_general(x, "Latin-ASCII")))
+norm_name <- function(x) {
+  toupper(trimws(stringi::stri_trans_general(x, "Latin-ASCII")))
+}
 
-h <- nba;   h$key <- norm_name(h$PLAYER)
-s <- stats; s$key <- norm_name(s$PLAYER)
+h <- nba
+h$key <- norm_name(h$PLAYER)
+s <- stats
+s$key <- norm_name(s$PLAYER)
 
 dat <- merge(h, s[, c("key", "MIN", "FGA", "FG_PCT")], by = "key")
-dat$PPM <- dat$PTS / dat$MIN
+dat$PPG <- dat$PTS
 dat <- dat[dat$MIN >= 10 & dat$GP >= 20, ]
 
 #
-vars <- c("AGE", "height_cm", "WEIGHT", "GP", "MIN", "FG_PCT")
+vars <- c("AGE", "height_cm", "WEIGHT", "GP",
+          "MIN", "FG_PCT", "FGA")
+
 cor_results <- t(sapply(vars, function(v) {
-  ct <- cor.test(dat[[v]], dat$PPM)
+  ct <- cor.test(dat[[v]], dat$PPG)
   c(r = unname(ct$estimate), p = ct$p.value)
 }))
+
 round(cor_results, 4)
 
 #
-m1 <- lm(PPM ~ AGE + height_cm + WEIGHT + GP + MIN + FG_PCT, data = dat)
+m1 <- lm(PPG ~ AGE + height_cm + WEIGHT +
+           GP + MIN + FG_PCT, data = dat)
 summary(m1)
 
-m3 <- lm(PPM ~ AGE + height_cm + WEIGHT +
+m3 <- lm(PPG ~ AGE + height_cm + WEIGHT +
            GP + MIN + FG_PCT + FGA,
          data = dat)
-
 summary(m3)
 
 #
-round(cor(dat[, vars]), 2)
-par(mfrow = c(2, 2)); plot(m1); par(mfrow = c(1, 1))
+round(cor(dat[, c(vars, "PPG")],
+          use = "complete.obs"), 2)
+
+par(mfrow = c(2, 2))
+plot(m3)
+par(mfrow = c(1, 1))
+
+car::vif(m3)
 ```
-## Out of the 7 factors considered, Field Goal Attempts are by far the strongest factor associated with scoring performance. FGA has a very strong positive correlation with PPM (0.8841), showing that players who attempt more shots generally score more points per minute. Its relationship with points per game is even stronger, with a correlation of 0.9862.
+## Field Goal Attempts have the strongest positive relationship with PPG, at around 0.9862. It also has a very strong positive correlation with PPM (0.8841), which makes sense. Players that shoot more will score more per minute.
 
-## Field Goal Percentage also matters, showing a positive and statistically significant relationship with PPM when the other factors are considered. This suggests that shooting accuracy contributes to scoring performance, although its individual correlation is relatively weak.
+## Field Goal Percentage, minutes played, and games played also matter. Each show a positive and statistically significant relationship.
 
-## Minutes played and games played are also statistically significant in the expanded model. However, minutes played has a negative regression coefficient after FGA is included, suggesting that the relationship between playing time and scoring becomes more complicated when shot attempts are taken into account.
+## Age, height, and weight are not statistically significant when examining scoring performance. 
 
-## Age, height, and weight contribute very little to explaining differences in scoring performance. This suggests that at the professional NBA level, physical characteristics alone are not strong indicators of how much a player scores. While these factors may still matter, shooting activity and performance statistics appear to have much stronger relationships with scoring.
-
-## Overall, the expanded model explains approximately 91.9% of the variation in PPM, suggesting that the selected basketball statistics provide a strong explanation of differences in scoring rates.
 
 
 24/25 Code:

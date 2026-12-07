@@ -1,32 +1,40 @@
 ---
-title: "Does Height Matter for scoring in the NBA?"
-output: pdf_document
-date: "20 26-11-06"
-author: "Stefan, Damia, Nolan"
-abstract: Does height matter for scoring in the NBA? This project examines whether taller players score more points per game (PPG), using player-level statistics from the NBA website, including height, PPG, and minutes played. Position and minutes played will be added as controls in later stages. So far, we have created preliminary visualizations comparing height and PPG across seasons, and we plan to adjust based on other external factors. We have found that the overall correlation between height and PPG is fairly weak, especially when considering all NBA players. The correlation is slightly stronger for the elite scorers, probably because of a few outliers that heavily skew the data. As we look into more variables we believe that the height variable will weaken and other variables will emerge as better explanations as to why a player might score PPG. 
+title: "What factors have a statistically significant effect on an NBA player's ability to score points?"
+output:
+  pdf_document:
+    latex_engine: xelatex
+fontsize: 12pt
+date: "2026-11-06"
+author: "Stefan, Nolan, Damia"
+abstract: |
+Our project investigates whether major and performance based factors are statistically associated with an NBA player’s ability to score points. We looked at 3 individual seasons: 2023/24, 2024/25, and 2025/26. Our seven factors were age, height, weight, games played, minutes played, field goal attempts (FGA), and field goal percentage (FG%). We first started by creating our preliminary visualizations, mostly scatter plots that gave us general information on how they related to scoring performance and helped us identify potential relationships between these variables. We then conducted correlation tests for each statistic, as well as linear regression analyses to determine which factors were statistically significant and how certain statistics affected each other. Our findings suggest that performance statistics, particularly field goal attempts, are higher correlated to scoring. Field goal attempts consistently showed the highest positive correlation with points per game, while field goal percentage, games played, and minutes showed statistical significance. In contrast, age, height, and weight were not statistically significant predictors. Overall, our results suggest that a player’s shooting activity and playing time are more closely associated with scoring performance than physical characteristics. 
+
 ---
+
 
 # Introduction
 
-Basketball is often one of the major sports thought to be heavily reliant on tall players. Height helps with rebounding, shot selection, playing defense, and these have led to the common perception that short players are at an inherent disadvantage in the NBA. But in the NBA, there are several prolific scorers that aren't the tallest, like Steph Curry. This raises our central question, does height actually matter for scoring in the NBA?
+Basketball games are won and lost through players that score or don’t score points. Many factors affect each individual player’s ability to score points, and we believe that physical characteristics such as height and weight may provide certain advantages on the court. However, scoring is also influenced by playing time, experience, shooting efficiency, and opportunities to take shots. For example, a taller player may have an advantage near the basket, but a shorter player with strong shooting ability may score just as many points. This raises an important question: what factors are statistically significant in determining an NBA player's ability to score points?
+The central idea of this project is to examine whether player characteristics and performance statistics are associated with points scored per game (PPG). We looked at in-depth player statistics from the NBA website, and examined factors such as age, height, weight, games played, minutes played, field-goal attempts, and field-goal percentage. We then analyzed 2023/24, 2024/25, and 2025/26 NBA seasons separately and compared the results to identify patterns that remain consistent across seasons and factors whose relationships with scoring may change.
+Our goal is to test whether these factors have statistically significant relationships with scoring. We use correlation tests and multiple linear regression to measure the strength of these relationships and determine which factors remain significant when other variables are considered. The null hypothesis is that the factors examined have no statistically significant relationship with points scored per game, while the alternative hypothesis is that at least one factor has a significant relationship. 
+This analysis may benefit several groups. College coaches and scouts can use it to judge how much weight height deserves when evaluating scorers. Eventual predictive models can assess how much height of players will affect their scoring performances in the major leagues. A relationship might help fans and fantasy basketball players use it to understand which players tend to score more. Aspiring basketball players, especially those who won't reach the heights of the average NBA player, can evaluate whether height is a barrier to becoming a high scorer and adapt their game based on this analysis.
 
-The central question of this project is whether a player’s height is associated with the number of points he scores per game (PPG). Using individual statistics from the NBA website, we compare height and PPG across multiple seasons. The preliminary visualizations so far suggest a weak relationship across all players, with a possible stronger pattern among elite scorers, defined as players averaging 25 or more points per game. Because few players reach this threshold, a handful of elite tall players may be driving this pattern, and we want to eventually examine all the factors that influence this. 
-
-Our goal is to test a hypothesis. We will formally test whether the relationship between height and PPG is statistically significant, and we will measure how large the relationship is. The null hypothesis is that height has no linear relationship with PPG, and the alternative is that a relationship exists. In later stages, we plan to control for other factors that affect scoring, such as minutes played and position, to see whether height still matters once these are accounted for.
-
-This analysis may benefit several groups. College coaches and scouts can use it to judge how much weight height deserves when evaluating scorers. Eventual predictive models can assess how much height of players will affect their scoring performances in the major leagues. A relationship might help fans and fantasy basketball players use it to understand which players tend to score more. Aspiring basketball players, especially those who won't reach the heights of the average NBA player, can see evaluate whether height is a barrier to becoming a high scorer and adapt their game based on this analysis.
 
 # Executive Summary
 
-- Based on our visualizations of the entire NBA, there is a weak relationship between height and PPG, showing that overall height does not affect scoring performance.
-- Based on our visualizatinos of the elite scorers, there is a possibility that there is a weak relationship between height and ppg. Overall, when looking at the elite scorers only, the line of best fit slightly trends up. 
-- Across the 3 seasons, there are generally less than 20 elite scorers per season, showing the low sample size with outliers affecting the data heavily. In the future, we should look at how different charateristics/variables affect the data. 
+- Based on the results of our tests, field goal attempts were the most statistically significant factor when evaluating PPG, showing a positive, strong correlation. 
+
+- Based on our results, the other performance based statistics, minutes per game, games played, and field goal percentage showed weak-moderate positive correlations with points per game.
+
+- Physical characteristics showed no statistically significant correlation between age, height, and weight with points per game. 
+
 
 # Data
 
-The data for this project come from player statistics published on the NBA website (NBA.com), which we downloaded as CSV files. For each season we use one file of player biographical information and one file of player statistics. We analyze three seasons: 2023-24, 2024-25, and 2025-26.
+The data for this project come from player statistics published on the NBA website (https://www.nba.com/stats/players/advanced), which we downloaded as CSV files. For each season we use one file of player biographical information and one file of player statistics. We analyze three seasons: 2023-24, 2024-25, and 2025-26.
 
-The variables available are general stats like name, height, position, ppg, minutes played, and currently the variables we filtered are generally the important ones that we are looking at. Each year has a different number of observations (over 500) which accounts for all the NBA players that year. The steps performed to clean the data were generally to clean players that did not score over 25 ppg, and others that did not average many minutes or make NBA rosters. 
+The variables we are examining are age, weight, height, FGA, FG%, minutes played, and games played. It should be noted that each year has a different number of observations (over 500) which accounts for all the NBA players that year. Some of the steps to clean the data include removing variables we were not examining, removing accent marks to standardize the data, and converting height from feet and inches to standardized centimeters that were easier to work with. 
+
 
 # Visualization 
 
@@ -40,31 +48,40 @@ knitr::include_graphics(here::here("Figures", "Plot6.png"))
 knitr::include_graphics(here::here("Figures", "Plot7.png"))
 knitr::include_graphics(here::here("Figures", "Plot8.png"))
 knitr::include_graphics(here::here("Figures", "Plot9.png"))
+knitr::include_graphics(here::here("Figures", "Plot10.png"))
+knitr::include_graphics(here::here("Figures", "Plot11.png"))
+knitr::include_graphics(here::here("Figures", "Plot12.png"))
+knitr::include_graphics(here::here("Figures", "Plot13.png"))
 ```
 
-Our preliminary visualizations can be found in the Stat107_Project.RMD. The graphs that apply to the entire NBA suggest a very weak/no correlation between height and PPG. This challenges our hypothesis that there is a relationship between height and scoring in the NBA. The graphs that filter for elite scorers only provide a weak/medium correlation between height and scoring, although these do not necessarily support our hypothesis due to the low sample size and tendency for outliers to skew the data. We aim to generate further data visualizations that illustrate the effect of minutes played, and position (aswell as other unforseen factors) on the ability for a player to score. Eventually, we will probably find that other factors are more indicative of a player's PPG than height.
-```{r}
-
-```
+Our preliminary visualizations can be found in the Stat107_Project.RMD. The graphs from the 23/24 season suggest that height, age, and weight show almost no relationship with PPG while FGA, FG%, games played, and minutes played suggest at least a weak relationship. The visualizations for the 24/25 season suggest that height might have a weak relationship for elite scorers, with most non-elite scorers being shorter. It shows that there is a potential for a relationship between minutes played and points per game, with most elite scorers playing the most minutes. The scatterplots in the 25/26 season suggest that FGA holds the strongest relationship, with the rest showing little to no relationship.
 
 
 # Analysis
 
-Our analysis will test whether height is associated with scoring and how large that association is, using correlation tests and then with other models to account for our unused factors. We will run the visualiations on each season, then compare amongst them to see if the conclusions are consistent. 
+Our analysis will test whether each factor is associated with scoring and how large that association is, using correlation tests and then with other models to account for our unused factors. We will run the tests on each season, then compare amongst them to see if the conclusions are consistent. 
 
-1. Correlation test will compare the relationship between height and PPG, with the null hypotehsis being that there is no linear relationship, and the alternative that a relationship exists. We will report the correlation co-efficient, confidence interval, p-value, and run it separately based on all NBA players versus the elite scorers. 
+1. In the 23/24 season, the test indicates that FGA, MIN, FG% and GP are statistically significant with p values under 0.001. However, physical characteristics, age, height and weight show no statistical significance.  FGA has the strongest positive correlation with an r-value of 0.9847, while minutes and games played show moderate, statistically significant positive correlations. FG% has a weak but statistically significant positive correlation. The regression analysis supports these findings further. In model 1, minutes played is the only statistically significant predictor of PPG. However after FGA is added to Model 3, FGA, age, height, and FG% become statistically significant, while minutes played is no longer. This suggests that field goal attempts account for much of the relationship between playing time and scoring.
 
-2. We will also run a linear regression to create an estimation of how many additional points per game are associated with each added centimeter of height. We will use the R-squared coefficient to determine how much variatino in PPG that can be explained by height. We might also plan on doing more regressions with controls, to check whether the "height effect" remains once minutes played and positions are accounted for.
+2. In the 24/25 season, the 13 players that averaged more than 25 points per game were compared to every other player. Age (p = 0.90), weight (p = 0.48), and height (200.5 cm vs. 199.4 cm, p = 0.66) did not differ substantially. High scorers played around 35 minutes and took 20 shots every game, whereas everyone else played 21 minutes and took 8 shots (both p < 0.001). Our graphs show the same pattern: the height curves for the two groups nearly overlap, but the high scorers stand out in minutes and shots. The regression models agreed, since height was not significant while minutes was. So scoring seems to depend on playing time and shot attempts, not on height.
 
-3. Because our boxplots show outliers in taller groups, we will also compare the effects of how a small number of superstar players might influence the results, and temper them amongst our results. In addition, we have to take into account form dips based on seasons, as there might potentially be different effects of heights during each season. We expect to find a weak relationship between height and scoring once all our variables are accounted for, but we also must acknowledge the weaknesses to our study. Primarily, the elite group of players is small and is heavily influenced by 1 or 2 outliers, and because this is observational data, a significant result would end up showing an association, rather than causation. 
+3. In the 25/26 season, the test shows that FGA is by far the strongest factor. It explains about 72.5% of the variation in points per minute. The more shots someone takes, the more chances they could score, and the relationship is close to a straight line. The 2nd biggest factor was FG%, however the results were shown differently.Linearly it explains only 2.1% (r = 0.14, adjusted p = 0.013), yet the GAM explains 14.5% (EDF = 4.25), about seven times as much.  The scatterplot curve rises until roughly 45–50% and then falls. The players with the highest FG% (65–80%) mostly take very few shots, and they score less per minute. So higher efficiency does not always mean more scoring, and the simple regression slope understates how much FG% matters. The 3rd biggest factor would be minutes played. In the linear model, each extra minute per game goes with about 0.77 more points per game. More time on the court means more chances to score. Physical characteristics such as age, height and weight shows little to no correlation or significance to a players ability to score. Games played also come out statistically significant but tiny, and slightly negative. That is probably because bench players appear in lots of games without scoring much, so I wouldn't read anything into it. 
+
+
+# Conclusions
+
+From the three seasons, our findings suggest that the most significant factors are offensive opportunities rather than physical factors. Field goal attempts had the strongest associations across our time frame, followed by the other three performance related stats (MIN, GP, FG%). While we went into the project believing that height or other physical characteristics give players advantages, every correlation test shows that physical characteristics are largely insignificant at predicting scoring output. One interesting finding was that in the 23/24 season, age and height were not statistically significant in the individual correlation tests, but became significant when other variables were controlled for. This suggests that field goal attempts explain the relationship between playing time and scoring well. While we did find that performance related statistics are significant, we cannot assume causation. Field goal attempts are generally higher as teams give their best players more opportunities. Minutes played and games played also are affected by certain superstar players that tend to play more often because they are within the superstar scoring caliber. Therefore, higher scoring may contribute to these opportunities, rather than being a result of them. Additionally, field-goal percentage may not fully represent a player’s scoring ability. Players who take fewer shots may have higher percentages, or ones that choose to take low risk/closer shots compared to 3-point shooters. These differences could influence the relationships in our analysis, and therefore these identify statistical associations rather than proving causal relationships. For further research, we would be interested in examining additional factors such as three-point attempts, free-throw attempts, assists, and player position. We could also further our research to a larger time frame, to see whether these associations remain consistent. Comparing the seasons separately could allow us to see whether scoring has changed in the NBA over time. 
+
 
 # Summary of Individual Contribution
 
   # Stefan 
-  Assigned to the 25/26 NBA season. Analyzed the csv data in the data cleaning file, and produced 5 visualizations to represent the relationship between PPG and height in two populations, the entire NBA and the elite scorers. Summarized his findings, and helped to author the Final Report.
-  
-  # Damia
-  Assigned to the 24/25 NBA season. Analyzed the csv data in the data cleaning file, and produced 2 visualizations to represent the relationship between PPG and height in the two populations. She then documented her maintakeaways from her visualizations and how they support our main hypothesis. 
+  Assigned to the 25/26 NBA season.Analyzed the csv files provided and used them to gain access to multiple factors given through the dataset. Using said factors, he analyzed to see whether these factors have any correlation to a players ability to score points. Factors including age, weight, height, minutes played, games played, Field goals attempted and Field Goal%. Created multiple visualizations that showed the percentages of each factor and how much they correlate to a player's ability to score points. Summarized his findings through showing the overall percentage each factor brought into the players ability to score points, and helped to author the Final Report.
   
   #Nolan
-  Assigned to the 23/24 NBA season. Created the data cleaning functions, and processsed the data before creating 2 visualizations that summarized the difference between the NBA overall and elite scorer populations. Completed the README file and the FinalReport rmd. 
+  Assigned to the 23/24 NBA season. Extracted data from the NBA website into CSV files. Created the data cleaning functions, and cleaned the seasonal data before creating 7 visualizations that gave a preliminary understanding of the relationships between the seven factors and scoring per game. Completed multiple linear regressions and a p-test for every factor, aswell as visualizations for the linear regressions. Completed the README file and the FinalReport rmd. 
+  
+  # Damia
+  Assigned to the 24/25 NBA season. Analyzed the csv data in the data cleaning file, and produced 6 visualizations and 2 tables to summarize the difference between the NBA overall and elite scorer populations. She then documented her main takeaways from her visualizatinos and how they relate to our main hypothesis. 
+  
+  
