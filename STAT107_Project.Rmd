@@ -518,5 +518,5 @@ pct_tbl %>%
 
 #However out of the other 5 factors, Minutes account for about 90% of what the models can explain. Each extra minute on the court goes with roughly 0.77 more points per game, which makes sense as more time on the court means more chances to score.
 
-#Age, height, weight and games played add almost nothing to a players ability to score. Games played comes out statistically significant but tiny, and slightly negative. That is probably because bench players appear in lots of games without scoring much. So most likely, at the Highest level, factor such as age, weight and height become less of a big factor as everyone is on such a high level that such factors become less of a factor in they're ability to score, of course less doesn't mean 0.
+#Height and games played only contributed only slightly to the players ability to score, about 5%. Age, and weight added almost nothing to a players ability to score. Games played comes out statistically significant but tiny, and slightly negative. That is probably because bench players appear in lots of games without scoring much. So most likely, at the Highest level, factor such as age, weight and height become less of a big factor as everyone is on such a high level that such factors become less of a factor in they're ability to score, of course less doesn't mean 0.
 ```
