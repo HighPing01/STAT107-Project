@@ -343,7 +343,7 @@ player_rates <- df_all %>%
   arrange(desc(PTS_per_min))
 print(player_rates, n = 10) #examples
 ```
-```
+
 
 # =============================================================================
 # 5. EACH FACTOR SEPARATELY
