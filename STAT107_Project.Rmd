@@ -174,7 +174,7 @@ stopifnot(max(nba$PTS) < 60)                   # PTS must be per game
 cat("Players:", nrow(nba), "| 25+ PPG:", sum(nba$elite), "| 20+ PPG:", sum(nba$high20), "\n")
 
 nba %>% filter(elite == 1) %>% arrange(desc(PTS)) %>%
-  select(PLAYER, TEAM, height_in, WEIGHT, AGE, MIN, FGA, PTS)
+  dplyr::select(PLAYER, TEAM, height_in, WEIGHT, AGE, MIN, FGA, PTS)
 ```
 
 
