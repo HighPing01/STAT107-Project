@@ -515,3 +515,13 @@ pct_tbl %>%
        x = NULL, y = "% contribution") +
   theme_minimal()
 ```
+
+```{r Analysis}
+# Out of the 7 factors considered: Age, Weight, Height, Games Played(GP), minutes played(Min), FGA(shots attempted except for free throws), and FG%(Shots made), Field goal attempts are by far the biggest driver, explaining about 73% of the differences between players. The more shots someone takes, the more they score, and the relationship is close to a straight line. 
+
+#Field goal percentage matters too,2nd biggest factor, but in a more interesting way. Scoring rises with efficiency up to roughly 45-50%, then drops. The players with extremely high percentages mostly take very few shots, so they don't score much.
+
+#However out of the other 5 factors, Minutes account for about 90% of what the models can explain. Each extra minute on the court goes with roughly 0.77 more points per game, which makes sense as more time on the court means more chances to score.
+
+#Age, height, weight and games played add almost nothing to a players ability to score. Games played comes out statistically significant but tiny, and slightly negative. That is probably because bench players appear in lots of games without scoring much. So most likely, at the Highest level, factor such as age, weight and height become less of a big factor as everyone is on such a high level that such factors become less of a factor in they're ability to score, of course less doesn't mean 0.
+```
