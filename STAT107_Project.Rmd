@@ -240,10 +240,6 @@ cor(nba[, c("height_cm", "WEIGHT", "AGE", "MIN", "FGA", "PTS", "pts_per_min")]) 
 ```
 
 
-1. A player's height by itself does not increase their score. There was no link between height and points per game in the 2024–25 statistics, and players who averaged more than 25 points were not taller than others (approximately 200.5 cm vs. 199.4 cm, p = 0.66). Even after controlling for weight, age, and minutes, the odds ratio for height was just 1.02 per centimeter and was not statistically significant. Opportunity was crucial: players who scored 25 or more points averaged around 35.5 minutes and 20.0 shots per game, whereas others averaged 21.2 minutes and 7.6 shots (both p < 0.001). High scores were predicted by a model that just used height, weight, and age, but adding minutes increased it to about 0.96. 
-
-2. Among those with at least 20 games in 2024–2025, 13 players—Gilgeous-Alexander, Antetokounmpo, Jokić, Dončić, Edwards, Tatum, Durant, Maxey, Cunningham, Brunson, Banchero, Booker, and LaMelo Ball—averaged 25 points or more per game. Of the approximately 450 players that qualified, just around 3% did so, and 48 of them averaged at least 20. .
-
 #Do 25+ scorers differ? (Welch two-sample t-tests)
 ```{r}
 for (v in c("height_cm", "WEIGHT", "AGE", "MIN", "FGA")) {
@@ -320,11 +316,15 @@ boot <- replicate(1000, {
 })
 exp(quantile(boot, c(0.025, 0.975), na.rm = TRUE))
 ```
+```{r Analysis}
+#Points per game: Most players average under 12 points, and only a thin tail goes past 25. That's why the 13 players above that line (2.3% of the league) stand out.
 
+#Height and weight: The 25+ scorers and everyone else overlap almost completely. The elite group is only slightly taller (about 200.5 vs. 199.4 cm, p = 0.66) and a bit heavier, but with just 13 players that gap is small and uncertain.
+#Minutes vs. points: This is the clearest graph. Scoring climbs fast after about 25 minutes, and every 25+ scorer sits in the top right with the most minutes and the biggest bubbles (most shots). Minutes alone aren't enough, though, since plenty of 30-minute players score under 20.
 
-# The NBA is clearly a league for tall people. Of the 569 players in the 2024-25 season, 416 (73.1%) stand 6'5" or above, while just 153 (26.9%) fall under that mark, so nearly three in four players reach it. In fact, 6'5" is the league’s most frequent height, shared by 73 players. Many of the shorter players are only slightly below the cutoff, at 6'3" or 6'4", and truly short players are uncommon. Keep in mind that “shorter” is relative here, since these players are still taller than most people. To find out whether being taller leads to more scoring, the next step would be to compare player height with points per game.
+#Height vs. points: The trend line is flat at about 11 points at every height, and the elite scorers are spread across all heights.
+```
 
-# Only 13 of the 569 players in the 2024-25 NBA averaged 25 or more points per game, about 2.3% of the league. Shai Gilgeous-Alexander leads at 32.7, clearly ahead of Giannis Antetokounmpo (30.4) and Nikola Jokić (29.6), who are the only others near 30. Below them, scoring drops off quickly, and the last eight players are bunched between 25.2 and 26.8. LaMelo Ball is last at 25.2, 7.5 points behind the leader.
 
 
 
