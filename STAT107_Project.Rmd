@@ -318,11 +318,6 @@ exp(quantile(boot, c(0.025, 0.975), na.rm = TRUE))
 
 
 #25/26 Code:
-```{r reset environment and load libraries}
-#Clearing the environment
-rm(list = ls())
-```
-
 ```{r Combining dataset into 1}
 df_all <- main_data %>%
   inner_join(height_data[, c("key", "Height_cm", "WEIGHT")], by = "key") %>%
